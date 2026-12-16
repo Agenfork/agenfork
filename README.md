@@ -36,7 +36,7 @@ Your OpenRouter key stays in the browser tab (`sessionStorage`) and is sent to O
 npx vercel dev
 ```
 
-Set `OPENROUTER_API_KEY` on the server to let visitors try free models without an account. Without it, each visitor connects their own.
+Each visitor connects their own OpenRouter account. That is how the live site runs today. To let visitors try free models without an account, set `OPENROUTER_API_KEY` on the server.
 
 ## Check a receipt
 
