@@ -4,6 +4,8 @@
 
 Live: https://www.agenfork.com
 
+[![Create your AI agent on AgenFork](create-agent.webp)](https://www.agenfork.com/#agents)
+
 ## What it does
 
 - **Real runs.** The site sends your job to four models in parallel through [OpenRouter](https://openrouter.ai) and streams the answers. Free models are included.
