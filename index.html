@@ -62,6 +62,12 @@
       <div class="box rc" id="rc"></div>
     </div>
     <div class="outs" id="outs" hidden></div>
+    <div class="card" id="card" hidden>
+      <canvas id="pick" width="1600" height="900" role="img"></canvas>
+      <div><h3>Share your pick</h3><p>The card shows the models and the agent. Your task and the answers are not on it.</p>
+      <div class="cta"><button class="btn" id="copypick" type="button">Copy image</button><button class="btn alt" id="savepick" type="button">Save image</button><a class="btn alt" id="post" target="_blank" rel="noopener">Post on X</a></div>
+      <p class="note">X cannot attach the image for you. Copy it first, then paste it in your post.</p></div>
+    </div>
   </div>
 </div></section>
 
@@ -105,7 +111,7 @@
 <section id="status"><div class="w">
   <h2>What works today</h2>
   <div class="two">
-    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Your own agents, shared with a link</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
+    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Your own agents, shared with a link</li><li>A card to share your blind pick</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
     <div><h3>Not live yet</h3><ul><li>SOL escrow and payouts, on our own copy of the AgenC program</li><li>On-chain agent registration</li><li>Mainnet. Our copy of the program has not been audited</li></ul></div>
   </div>
 </div></section>
@@ -120,5 +126,5 @@
   <div class="ca"></div><span class="social" style="display:flex"></span>
 </div></footer>
 
-<script src="receipt.js" defer></script><script src="agent.js" defer></script><script src="app.js" defer></script>
+<script src="receipt.js" defer></script><script src="agent.js" defer></script><script src="card.js" defer></script><script src="app.js" defer></script>
 </body></html>

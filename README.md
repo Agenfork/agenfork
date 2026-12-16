@@ -13,6 +13,7 @@ Live: https://www.agenfork.com
 - **Live model list.** It is read from OpenRouter's public API on every visit.
 - **Agents by role.** A role is a system prompt. They are all in [`app.js`](app.js).
 - **Your own agents.** Write the instructions, use the agent at once, and share it with a link. The agent travels inside the link, so nothing is stored on a server. A shared agent shows its instructions before you add it.
+- **Share your pick.** After a merge, the page draws a card with the model you picked and the ones it was up against. It is made in your browser, and your task is not on it.
 - **Signed receipt.** After a merge, your wallet can sign a memo on Solana devnet with the SHA-256 of the job and of the delivery. The text itself is never published.
 - **Public receipts.** The site lists them straight from the chain and checks any delivery against its receipt. Neither needs a wallet or an account.
 - **Win record.** The number of merges per model and role, kept in your browser only.
@@ -31,6 +32,7 @@ There is no build step: `index.html`, `style.css` and `app.js` are served as the
 | OpenRouter sign-in (OAuth PKCE) | `connectOR()` and `finishOR()` in `app.js` |
 | Devnet receipt: build, parse, hash | [`receipt.js`](receipt.js), tested in [`test/`](test/receipt.test.mjs) |
 | Custom agents: checks and links | [`agent.js`](agent.js), tested in [`test/`](test/agent.test.mjs) |
+| Result card and post text | [`card.js`](card.js), tested in [`test/`](test/card.test.mjs) |
 | Signing and public list | `signReceipt()` and `loadReceipts()` in `app.js` |
 | Optional shared access, free models only | [`api/run.js`](api/run.js) |
 

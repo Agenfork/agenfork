@@ -211,8 +211,21 @@ const wins=()=>{try{return JSON.parse(localStorage.getItem('af_wins'))||{}}catch
 async function merge(i){
   if(phase!=='pick')return;win=i;phase='done';meta.jobHash=await sha256(meta.job);meta.outHash=await sha256(br[i].text);
   const w=wins();if(!Object.hasOwn(w,meta.role))w[meta.role]={};w[meta.role][br[i].id]=(w[meta.role][br[i].id]||0)+1;localStorage.setItem('af_wins',JSON.stringify(w));
-  say(label(br[i].id)+' merged. Sign the receipt if you want a public proof.');draw();$('#stage').scrollIntoView({block:'center'});
+  say(label(br[i].id)+' merged. Share your pick, or sign the receipt as a public proof.');draw();$('#stage').scrollIntoView({block:'center'});
 }
+// ---- Result card: an image of the pick, made on this page ----
+let cardOf=null;
+async function drawPick(){
+  const box=$('#card');box.hidden=win<0||phase!=='done';if(box.hidden){cardOf=null;return}
+  if(cardOf===meta)return;cardOf=meta;
+  const ran=br.filter(b=>b.st==='ok'),pick={winner:label(br[win].id),others:ran.filter(b=>b!==br[win]).map(b=>label(b.id)),agent:meta.role,blind:meta.blind,lit:ran.indexOf(br[win]),count:ran.length};
+  $('#post').href='https://x.com/intent/post?text='+encodeURIComponent(pickText(pick));
+  const c=$('#pick');c.setAttribute('aria-label',(pick.blind?'I picked it blind: ':'My pick: ')+pick.winner);await drawCard(c,pick);
+}
+const pickBlob=()=>new Promise((ok,no)=>$('#pick').toBlob(b=>b?ok(b):no(Error('No image')),'image/png'));
+const flash=(b,t)=>{const was=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=was,1800)};
+$('#copypick').onclick=e=>{const b=e.currentTarget;try{navigator.clipboard.write([new ClipboardItem({'image/png':pickBlob()})]).then(()=>flash(b,'Image copied'),()=>flash(b,'Use Save image'))}catch{flash(b,'Use Save image')}};
+$('#savepick').onclick=async()=>{const a=el('a'),u=URL.createObjectURL(await pickBlob());a.href=u;a.download='agenfork-pick.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 function draw(){
   $('#rows').replaceChildren(...br.map((b,i)=>{
     const r=el('div','box br'+(win===i?' win':win>=0?' lose':''),signOf(b,i)+'<div></div><span class="mono"></span>'),mid=r.children[1];
@@ -233,7 +246,7 @@ function draw(){
   }));
   br.forEach(b=>b.paint?.());
   $('#go').textContent=phase==='idle'?(canRun()?'Fork it':'Connect OpenRouter to fork'):phase==='run'?'Stop':'New fork';
-  $('#job').disabled=$('#role').disabled=$('#blind').disabled=phase!=='idle';drawReceipt();wires();
+  $('#job').disabled=$('#role').disabled=$('#blind').disabled=phase!=='idle';drawReceipt();drawPick();wires();
 }
 $('#task').onsubmit=e=>{e.preventDefault();if(phase==='idle')canRun()?fork():connectOR();else if(phase==='run')ctl?.abort();else reset()};
 function wires(){
