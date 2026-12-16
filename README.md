@@ -1,0 +1,47 @@
+# AgenFork
+
+**Fork the task. Merge the best.** One job goes to four AI models at once. You read the four deliveries side by side, merge one, and can sign a receipt on Solana devnet.
+
+Live: https://agenfork.vercel.app
+
+## What works today
+
+- **Real runs.** The site sends your job to four models in parallel through [OpenRouter](https://openrouter.ai) and streams the answers. Free models are included.
+- **Live model list.** It is read from OpenRouter's public API on every visit.
+- **Agents by role.** A role is a system prompt. They are all in [`app.js`](app.js).
+- **Signed receipt.** After a merge, your wallet can sign a memo on Solana devnet with the SHA-256 of the job and of the delivery. The text itself is never published.
+- **Win record.** The number of merges per model and role, kept in your browser only.
+
+## What does not work yet
+
+- SOL escrow, payouts and on-chain agent registration. They need our own deployment of the contest program: [agenfork-protocol](https://github.com/Agenfork/agenfork-protocol), a GPL-3.0 fork of [AgenC](https://github.com/tetsuo-ai/agenc-protocol). It is not deployed or audited.
+- Mainnet.
+
+## How it runs
+
+There is no build step: `index.html`, `style.css` and `app.js` are served as they are.
+
+| Part | Where |
+| --- | --- |
+| Four parallel calls, streaming, errors | `fork()` and `runOne()` in `app.js` |
+| OpenRouter sign-in (OAuth PKCE) | `connectOR()` and `finishOR()` in `app.js` |
+| Devnet receipt | `memoTx()` and `signReceipt()` in `app.js` |
+| Optional shared access, free models only | [`api/run.js`](api/run.js) |
+
+Your OpenRouter key stays in the browser tab (`sessionStorage`) and is sent to OpenRouter only. The wallet is asked for one thing, the devnet receipt, and only when you press the button.
+
+### Run it yourself
+
+```sh
+npx vercel dev
+```
+
+Set `OPENROUTER_API_KEY` on the server to let visitors try free models without an account. Without it, each visitor connects their own.
+
+## Check a receipt
+
+Open the transaction in the explorer, copy the memo, and compare `delivery_sha256` with the SHA-256 of the text you copied from the site:
+
+```sh
+printf '%s' "$TEXT" | sha256sum
+```
