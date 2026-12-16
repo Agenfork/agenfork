@@ -10,7 +10,7 @@ function cleanAgent(raw) {
   for (const key of Object.keys(AGENT_LIMITS)) {
     const value = raw[key] ?? '';
     if (typeof value !== 'string') return null;
-    out[key] = value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f​-‏‪-‮⁠-⁩﻿]/g, '').trim();
+    out[key] = value.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').trim();
     if (out[key].length > AGENT_LIMITS[key]) return null;
   }
   out.name = out.name.replace(/\s+/g, ' ');

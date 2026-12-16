@@ -34,7 +34,7 @@ test('names cannot carry markup or start with a symbol', () => {
 });
 
 test('hidden and direction-changing characters are removed', () => {
-  const a = cleanAgent({ ...agent, name: 'Wri​ter', rules: 'Visible rules only‮\u0007 here' });
+  const a = cleanAgent({ ...agent, name: 'Wri\u200bter', rules: 'Visible rules only\u202e\u0007 here' });
   assert.equal(a.name, 'Writer');
   assert.equal(a.rules, 'Visible rules only here');
 });
