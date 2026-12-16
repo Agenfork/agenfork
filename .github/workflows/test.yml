@@ -13,4 +13,5 @@ jobs:
         with:
           node-version: 24
       - run: node --check app.js
-      - run: node --test test/receipt.test.mjs
+      - run: node --check agent.js
+      - run: node --test test/*.test.mjs

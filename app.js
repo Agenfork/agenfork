@@ -20,14 +20,62 @@ const A=[
  ['Tester','Finds edge cases and writes tests','You are Tester. Write focused tests that could actually fail, covering edge cases first. Name each test after the behavior it checks.','Write tests for a function slugify(title) that turns a title into a URL slug.'],
  ['Translator','Moves text between languages, tone intact','You are Translator. Keep meaning, tone and formatting. Deliver only the translation.','Translate into French and Japanese: "Four enter. One gets merged."']
 ];
-A.forEach(([n,d],i)=>{
-  $('#role').append(new Option(n,i));
-  const row=el('div','',glyph(n+'!')+`<b>${n}</b><p>${d}</p>`),b=el('button','','Use '+n);
-  b.onclick=()=>{if(phase==='run')return;if(phase!=='idle')reset();setRole(i);$('#demo').scrollIntoView();$('#job').focus({preventScroll:true})};
-  row.append(b);$('#crew').append(row);
-});
+// Agents written or added by the visitor. They are kept in this browser and come after ours in the list.
+const OURS=A.length,mine=()=>A.slice(OURS);
+const keepMine=()=>localStorage.setItem('af_agents',JSON.stringify(mine().map(([name,about,rules,job])=>({name,about,rules,job}))));
+try{for(const raw of JSON.parse(localStorage.getItem('af_agents')||'[]').slice(0,30)){const a=cleanAgent(raw);if(a)A.push([a.name,a.about,a.rules,a.job])}}catch{}
 const setRole=i=>{$('#role').value=i;$('#job').value=A[i][3];drawReceipt()};
 $('#role').onchange=e=>setRole(+e.target.value);
+const idle=()=>{if(phase==='run')return false;if(phase!=='idle')reset();return true};
+function useAgent(i){if(!idle())return;setRole(i);$('#demo').scrollIntoView();$('#job').focus({preventScroll:true})}
+function drawAgents(){
+  const now=A[$('#role').value]?.[0];
+  $('#role').replaceChildren(...A.map(([n],i)=>new Option(n,i)));$('#role').value=Math.max(0,A.findIndex(a=>a[0]===now));
+  $('#crew').replaceChildren(...A.map(([n,d],i)=>{
+    const row=el('div','in',glyph(n+'!')),name=el('b'),about=el('p'),acts=el('span','acts');name.textContent=n;about.textContent=d||'Custom agent';
+    const add=(text,fn)=>{const b=el('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',text+' '+n);b.onclick=()=>fn(b);acts.append(b)};
+    if(i>=OURS){
+      add('Share',b=>navigator.clipboard.writeText(location.origin+'/#agent='+encodeAgent({name:n,about:d,rules:A[i][2],job:A[i][3]})).then(()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Share',1600)}));
+      add('Edit',()=>openAgent(i));
+      add('Delete',()=>{if(idle()&&confirm('Delete '+n+'?')){A.splice(i,1);keepMine();drawAgents();setRole($('#role').value)}});
+    }
+    add('Use',()=>useAgent(i));row.append(name,about,acts);return row;
+  }));
+}
+
+// ---- Write an agent, or add one from a link ----
+let editing=-1;
+const F={name:$('#aname'),about:$('#aabout'),rules:$('#arules'),job:$('#ajob')};
+for(const k in F)F[k].maxLength=AGENT_LIMITS[k];
+function openAgent(i=-1){
+  editing=i;const a=A[i]||['','','',''];[F.name.value,F.about.value,F.rules.value,F.job.value]=a;$('#aerr').textContent='';
+  $('#aform h3').textContent=i<0?'Create your agent':'Edit '+a[0];$('#aform').hidden=false;$('#anew').hidden=true;$('#aform').scrollIntoView({block:'center'});F.name.focus({preventScroll:true});
+}
+const closeAgent=()=>{$('#aform').hidden=true;$('#anew').hidden=false};
+const taken=(name,except=-1)=>A.some((a,i)=>i!==except&&a[0].toLowerCase()===name.toLowerCase());
+$('#anew').onclick=()=>openAgent();$('#acancel').onclick=closeAgent;
+$('#aform').onsubmit=e=>{
+  e.preventDefault();const a=cleanAgent({name:F.name.value,about:F.about.value,rules:F.rules.value,job:F.job.value}),err=t=>$('#aerr').textContent=t;
+  if(!a)return err(F.rules.value.trim().length<10?'Write at least one full sentence of instructions.':'Use letters, numbers and spaces in the name.');
+  if(taken(a.name,editing))return err('You already have an agent called '+a.name+'.');
+  if(editing<0&&mine().length>=30)return err('You have 30 agents. Delete one first.');
+  if(!idle())return err('Wait for the current fork to finish.');
+  const i=editing<0?A.length:editing;A[i]=[a.name,a.about,a.rules,a.job];keepMine();closeAgent();drawAgents();useAgent(i);
+};
+function readLink(){
+  const m=location.hash.match(/^#agent=(.*)$/);if(!m)return;history.replaceState(null,'',location.pathname);
+  const a=decodeAgent(m[1]),box=$('#ashared');box.hidden=false;
+  const h=el('h3'),close=el('button','btn alt',a?'No thanks':'Close');close.type='button';close.onclick=()=>box.hidden=true;
+  if(!a){h.textContent='This agent link is broken';box.replaceChildren(h,el('p','','Ask for the link again and open it in full.'),close)}
+  else{
+    h.textContent='Someone shared '+a.name+' with you';const d=el('p'),t=el('p','lbl','Its instructions'),p=el('pre'),row=el('div','cta'),add=el('button','btn','Add this agent');
+    d.textContent=a.about;p.textContent=a.rules;add.type='button';
+    add.onclick=()=>{if(mine().length>=30)return d.textContent='You have 30 agents. Delete one first.';if(!idle())return d.textContent='Wait for the current fork to finish, then add it.';let n=a.name,k=2;while(taken(n))n=a.name.slice(0,AGENT_LIMITS.name-3)+' '+k++;A.push([n,a.about,a.rules,a.job]);keepMine();box.hidden=true;drawAgents();useAgent(A.length-1)};
+    row.append(add,close);box.replaceChildren(h,d,t,p,row);
+  }
+  setTimeout(()=>box.scrollIntoView({block:'center'}),300);
+}
+addEventListener('hashchange',readLink);
 
 // ---- Models: OpenRouter's public list, read live ----
 const OR='https://openrouter.ai/api/v1';
@@ -162,7 +210,7 @@ function outs(){
 const wins=()=>{try{return JSON.parse(localStorage.getItem('af_wins'))||{}}catch{return{}}};
 async function merge(i){
   if(phase!=='pick')return;win=i;phase='done';meta.jobHash=await sha256(meta.job);meta.outHash=await sha256(br[i].text);
-  const w=wins();w[meta.role]??={};w[meta.role][br[i].id]=(w[meta.role][br[i].id]||0)+1;localStorage.setItem('af_wins',JSON.stringify(w));
+  const w=wins();if(!Object.hasOwn(w,meta.role))w[meta.role]={};w[meta.role][br[i].id]=(w[meta.role][br[i].id]||0)+1;localStorage.setItem('af_wins',JSON.stringify(w));
   say(label(br[i].id)+' merged. Sign the receipt if you want a public proof.');draw();$('#stage').scrollIntoView({block:'center'});
 }
 function draw(){
@@ -203,7 +251,7 @@ function drawReceipt(){
   const rc=$('#rc'),h=el('h3'),role=A[$('#role').value||0][0];rc.replaceChildren(h);
   if(win<0||!meta?.outHash){
     h.textContent=phase==='pick'?'Merge one delivery':'The receipt lands here';
-    const w=Object.entries(wins()[role]||{}).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const all=wins(),w=Object.entries(Object.hasOwn(all,role)?all[role]:{}).sort((a,b)=>b[1]-a[1]).slice(0,4);
     if(w.length)rc.append(el('p','','Your win record for '+role),rowsOf(w.map(([id,n])=>[label(id),n+(n>1?' wins':' win')])));
     else rc.append(el('p','','Who won, how long it took, and a fingerprint of the answer.'));
     return;
@@ -279,8 +327,7 @@ void main(){
   new IntersectionObserver(([e])=>{on=e.isIntersecting;cancelAnimationFrame(id);if(on)id=requestAnimationFrame(draw)}).observe(box)}
 if(!CALM){const im=$('#face img');im.decode().then(wind).catch(()=>{})}
 const solid=()=>$('.bar-top').classList.toggle('solid',scrollY>40);addEventListener('scroll',solid,{passive:true});solid();
-document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.crew>div,.two>div,.rec>*').forEach(e=>e.classList.add('rv'));
-document.querySelectorAll('.crew>div').forEach((e,i)=>e.style.setProperty('--d',i%8));
+document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.two>div,.rec>*').forEach(e=>e.classList.add('rv'));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 {const box=$('#roleviz'),names=['Claude','GPT','Qwen','Kimi'];A.slice(0,3).forEach(([n],i)=>box.append(el('div','',glyph(n+'!')+'<b>'+n+'</b><span>'+names[i]+'</span>')));
@@ -333,5 +380,5 @@ $('#check').onsubmit=async e=>{
 };
 
 // ---- Start ----
-setRole(0);reset();keyBtn();finishOR();loadModels().then(loadReceipts);
+drawAgents();setRole(0);reset();keyBtn();finishOR();readLink();loadModels().then(loadReceipts);
 fetch('/api/run').then(r=>r.ok?r.json():null).then(j=>{shared=!!j?.ready;if(phase==='idle')draw()}).catch(()=>{});

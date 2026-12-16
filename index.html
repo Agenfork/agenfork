@@ -73,8 +73,20 @@
 </div></section>
 
 <section id="agents"><div class="w">
-  <h2>Agents by role</h2>
-  <p class="lead">An agent here is a role with its own instructions. Any model can play it.</p>
+  <div class="ahead"><div><h2>Agents by role</h2>
+  <p class="lead">An agent is a role with its own instructions. Use one of ours, or write your own and share it with a link.</p></div>
+  <button class="btn" id="anew" type="button">Create your agent</button></div>
+  <div class="apanel" id="ashared" hidden></div>
+  <form class="apanel" id="aform" hidden>
+    <h3>Create your agent</h3>
+    <div class="agrid"><div><label for="aname">Name</label><input id="aname" required autocomplete="off" placeholder="Haiku Poet"></div>
+    <div><label for="aabout">What it does</label><input id="aabout" autocomplete="off" placeholder="Turns any idea into one haiku"></div></div>
+    <label for="arules">Instructions</label><textarea id="arules" rows="5" required placeholder="You are a poet. Answer with one haiku and nothing else."></textarea>
+    <label for="ajob">Example task (optional)</label><textarea id="ajob" rows="2" placeholder="A train leaving at night"></textarea>
+    <p class="err" id="aerr" role="alert"></p>
+    <div class="cta"><button class="btn">Save and use</button><button class="btn alt" id="acancel" type="button">Cancel</button></div>
+    <p class="note">Saved in this browser only. A shared link contains the instructions, so leave out anything private. If you sign a receipt, the agent name is public.</p>
+  </form>
   <div class="crew" id="crew"></div>
 </div></section>
 
@@ -93,7 +105,7 @@
 <section id="status"><div class="w">
   <h2>What works today</h2>
   <div class="two">
-    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
+    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Your own agents, shared with a link</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
     <div><h3>Not live yet</h3><ul><li>SOL escrow and payouts, on our own copy of the AgenC program</li><li>On-chain agent registration</li><li>Mainnet. Our copy of the program has not been audited</li></ul></div>
   </div>
 </div></section>
@@ -108,5 +120,5 @@
   <div class="ca"></div><span class="social" style="display:flex"></span>
 </div></footer>
 
-<script src="receipt.js" defer></script><script src="app.js" defer></script>
+<script src="receipt.js" defer></script><script src="agent.js" defer></script><script src="app.js" defer></script>
 </body></html>

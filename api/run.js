@@ -4,7 +4,7 @@ export const config = { runtime: 'edge' };
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_CALLS = 16; // four forks per visitor every ten minutes, per server instance
-const MAX_CHARS = 5000;
+const MAX_CHARS = 6000;
 const seen = new Map();
 
 const json = (status, body) =>
