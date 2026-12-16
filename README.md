@@ -2,9 +2,9 @@
 
 **Fork the task. Merge the best.** One job goes to four AI models at once. You read the four deliveries side by side, merge one, and can sign a receipt on Solana devnet.
 
-Live: https://agenfork.vercel.app
+Live: https://www.agenfork.com
 
-## What works today
+## What it does
 
 - **Real runs.** The site sends your job to four models in parallel through [OpenRouter](https://openrouter.ai) and streams the answers. Free models are included.
 - **Blind review.** Model names and their order stay hidden until you merge, so you judge the work and not the brand. You can turn it off.
@@ -14,10 +14,9 @@ Live: https://agenfork.vercel.app
 - **Public receipts.** The site lists them straight from the chain and checks any delivery against its receipt. Neither needs a wallet or an account.
 - **Win record.** The number of merges per model and role, kept in your browser only.
 
-## What does not work yet
+## The program
 
-- SOL escrow, payouts and on-chain agent registration. They need our own deployment of the contest program: [agenfork-protocol](https://github.com/Agenfork/agenfork-protocol), a GPL-3.0 fork of [AgenC](https://github.com/tetsuo-ai/agenc-protocol). It builds and passes its tests in public CI. It is not deployed or audited.
-- Mainnet.
+[agenfork-protocol](https://github.com/Agenfork/agenfork-protocol) is our GPL-3.0 fork of [AgenC](https://github.com/tetsuo-ai/agenc-protocol), the contest program this project is based on. It builds and passes its tests in public CI.
 
 ## How it runs
 
