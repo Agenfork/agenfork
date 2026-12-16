@@ -1,6 +1,6 @@
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!CALM)document.documentElement.classList.add('js');
 // Links. An empty GitHub or X link shows the icon without making it clickable.
-const CONFIG={contract:'',github:'https://github.com/Agenfork/agenfork',x:'https://x.com/Agenfork',telegram:''};
+const CONFIG={contract:'Hmr6c9ACdsWpf4iBbpjtAac6oSzKzzsLppaPC4H2agen',github:'https://github.com/Agenfork/agenfork',x:'https://x.com/Agenfork',telegram:''};
 
 const $=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const LOGO=['X..X..X','.X...X.','X..X..X','X..X..X','XXXXXXX','...X...','...X...'];
