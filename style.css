@@ -156,3 +156,12 @@ textarea:disabled,select:disabled{opacity:.6}
 #cres.yes{color:var(--paper)}#cres.yes:before{content:"✓ ";color:var(--hot)}#cres.no{color:var(--amber)}
 .two a{color:var(--hot)}
 @media(max-width:820px){.rec{grid-template-columns:1fr;gap:40px}}
+
+/* ---- Contract address ---- */
+.ca{max-width:100%;font-size:14px;color:var(--dim)}.hero .ca{margin-top:22px}
+.ca button{display:flex;align-items:center;gap:12px;max-width:100%;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#000}.ca button:hover{border-color:var(--hot)}
+.ca code{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 13px var(--mono);color:var(--paper)}.ca b{font-weight:600;color:var(--hot);min-width:48px;text-align:left}
+.ca.top{margin-right:8px;white-space:nowrap}.ca.top button{min-height:42px;padding:0 13px;gap:9px}.ca.top b{min-width:46px}
+@media(min-width:701px){.hero .ca{display:none}}
+@media(max-width:700px){.ca.top{display:none}}
+.links a{white-space:nowrap}@media(max-width:1120px){.links{display:none}}

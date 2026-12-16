@@ -236,7 +236,16 @@ async function signReceipt(){
   drawReceipt();wires();
 }
 
-$('#ca').textContent=CONFIG.contract?'CA '+CONFIG.contract:'Contract address: posted here at launch';
+// Contract address: shown in the hero and the footer, copied with one click.
+function showContract(address){
+  document.querySelectorAll('.ca').forEach(box=>{
+    const top=box.classList.contains('top');if(!address)return box.replaceChildren(el('span','',top?'CA: at launch':'Contract address: posted here at launch'));
+    const b=el('button'),t=el('span','','CA'),c=el('code'),s=el('b','','Copy');b.type='button';c.textContent=top?address.slice(0,4)+'…'+address.slice(-4):address;b.title=address;b.setAttribute('aria-label','Copy the contract address '+address);b.append(t,c,s);
+    b.onclick=()=>navigator.clipboard.writeText(address).then(()=>{s.textContent='Copied';setTimeout(()=>s.textContent='Copy',1500)},()=>prompt('Copy the contract address',address));
+    box.replaceChildren(b);
+  });
+}
+showContract(CONFIG.contract);
 const ICO={github:'M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2.1c-3.34.72-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.76-1.34-1.76-1.08-.75.09-.73.09-.73 1.2.08 1.84 1.23 1.84 1.23 1.07 1.84 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.81 5.62-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .31.2.7.82.57A12 12 0 0 0 12 .3',x:'M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z',telegram:'M11.94 0a12 12 0 1 0 .12 24 12 12 0 0 0-.12-24zm4.96 7.22c.1 0 .32.02.47.14.12.1.15.23.17.33.02.1.04.31.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.23-.46-1.9-.9-1.06-.7-1.65-1.12-2.68-1.8-1.18-.78-.41-1.21.26-1.91.18-.18 3.25-2.98 3.3-3.23.01-.03.02-.15-.05-.21s-.18-.04-.25-.03c-.11.03-1.8 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.86-.44-.75-.24-1.35-.37-1.3-.79.03-.22.33-.44.9-.66 3.5-1.52 5.83-2.53 7-3.02 3.33-1.38 4.02-1.63 4.46-1.63z'};
 document.querySelectorAll('.social').forEach(s=>[['github','GitHub'],['x','X'],['telegram','Telegram']].forEach(([k,l])=>{if(!CONFIG[k]&&k==='telegram')return;const u=CONFIG[k],a=el(u?'a':'span','ico',`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`);if(u){a.href=u;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',l)}else{a.title=l+': link coming';a.setAttribute('role','img');a.setAttribute('aria-label',l+', link coming')}s.append(a)}));
 
