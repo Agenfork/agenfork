@@ -128,38 +128,46 @@ async function runOne(b,msgs,sig){
 async function fork(){
   if(!br.every(b=>b.id))return say('The model list is still loading.');
   const role=A[$('#role').value],job=$('#job').value.trim();if(!job)return;
-  phase='run';win=-1;tx=null;meta={role:role[0],job,at:new Date().toISOString()};br=br.map(b=>({id:b.id,st:'run',text:''}));
-  const mine=ctl=new AbortController(),msgs=[{role:'system',content:role[2]},{role:'user',content:job}];
-  outs();say('Four models are working on the same job.');draw();
-  await Promise.all(br.map(b=>runOne(b,msgs,mine.signal)));if(ctl!==mine)return;
-  const ok=br.filter(b=>b.st==='ok').length;phase=ok?'pick':'fail';
-  say(ok?ok+' of 4 delivered. Read them, then merge one.':'No model delivered. Read the errors below.');draw();
+  phase='run';win=-1;tx=null;meta={role:role[0],job,blind:$('#blind').checked,at:new Date().toISOString()};br=br.map(b=>({id:b.id,st:'run',text:''}));
+  if(meta.blind)for(let i=3;i;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[br[i],br[j]]=[br[j],br[i]]}
+  meta.msgs=[{role:'system',content:role[2]},{role:'user',content:job}];
+  outs();await work(br);
 }
+// Runs the given branches. Retry uses it for one branch; the other deliveries stay as they are.
+async function work(list){
+  const mine=ctl=new AbortController();phase='run';list.forEach(b=>Object.assign(b,{st:'run',text:'',err:'',tok:0,cut:false}));
+  say(list.length>1?'Four models are working on the same job.':'Trying this one again.');draw();
+  await Promise.all(list.map(b=>runOne(b,meta.msgs,mine.signal)));if(ctl!==mine)return;
+  const ok=br.filter(b=>b.st==='ok').length;phase=ok?'pick':'fail';
+  say(ok?ok+' of 4 delivered. Read them, then merge one.'+(meta.blind?' The names appear after you choose.':''):'No model delivered. Read the errors below.');draw();
+}
+// Blind review: names stay hidden until a delivery is merged.
+const hidden=()=>!!meta?.blind&&(phase==='run'||phase==='pick');
+const nameOf=(b,i)=>hidden()?'Delivery '+'ABCD'[i]:label(b.id),signOf=(b,i)=>glyph(hidden()?'delivery '+'ABCD'[i]:b.id||'?');
 function outs(){
   const o=$('#outs');o.hidden=false;
   o.replaceChildren(...br.map((b,i)=>{
     const a=el('article','out'),h=el('header'),n=el('b'),s=el('span'),p=el('pre'),f=el('footer'),cp=el('button','','Copy'),mg=el('button','mg','Merge');
-    n.textContent=label(b.id);p.tabIndex=0;h.append(n,s);f.append(cp,mg);a.append(h,p,f);mg.setAttribute('aria-label','Merge '+label(b.id));
-    cp.onclick=()=>navigator.clipboard.writeText(b.text).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1200)});mg.onclick=()=>merge(i);
+    p.tabIndex=0;h.append(n,s);f.append(cp,mg);a.append(h,p,f);
+    cp.onclick=()=>navigator.clipboard.writeText(b.text).then(()=>{cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy',1200)});mg.onclick=()=>b.st==='err'?work([b]):merge(i);
     b.paint=()=>{
       const end=p.scrollHeight-p.scrollTop-p.clientHeight<40;
       p.textContent=b.st==='err'?b.err:b.text;p.classList.toggle('err',b.st==='err');if(end&&b.st==='run')p.scrollTop=p.scrollHeight;
       s.textContent=b.st==='run'?(b.text?'Writing…':'Thinking…'):b.st==='err'?'Failed':(b.ms/1000).toFixed(1)+' s'+(b.tok?' · '+b.tok+' tokens':'')+(b.cut?' · cut at the limit':'');
-      cp.disabled=!b.text;mg.disabled=b.st!=='ok'||phase!=='pick';a.className='out'+(win===i?' win':win>=0?' lose':'');mg.textContent=win===i?'Merged':'Merge';
+      n.textContent=nameOf(b,i);const again=b.st==='err'&&(phase==='pick'||phase==='fail');cp.disabled=!b.text;mg.disabled=!again&&(b.st!=='ok'||phase!=='pick');a.className='out'+(win===i?' win':win>=0?' lose':'');mg.textContent=win===i?'Merged':b.st==='err'?'Retry':'Merge';mg.setAttribute('aria-label',mg.textContent+' '+nameOf(b,i));
     };
     b.paint();return a;
   }));
 }
-const hex=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const wins=()=>{try{return JSON.parse(localStorage.getItem('af_wins'))||{}}catch{return{}}};
 async function merge(i){
-  if(phase!=='pick')return;win=i;phase='done';meta.jobHash=await hex(meta.job);meta.outHash=await hex(br[i].text);
+  if(phase!=='pick')return;win=i;phase='done';meta.jobHash=await sha256(meta.job);meta.outHash=await sha256(br[i].text);
   const w=wins();w[meta.role]??={};w[meta.role][br[i].id]=(w[meta.role][br[i].id]||0)+1;localStorage.setItem('af_wins',JSON.stringify(w));
   say(label(br[i].id)+' merged. Sign the receipt if you want a public proof.');draw();$('#stage').scrollIntoView({block:'center'});
 }
 function draw(){
   $('#rows').replaceChildren(...br.map((b,i)=>{
-    const r=el('div','box br'+(win===i?' win':win>=0?' lose':''),glyph(b.id||'?')+'<div></div><span class="mono"></span>'),mid=r.children[1];
+    const r=el('div','box br'+(win===i?' win':win>=0?' lose':''),signOf(b,i)+'<div></div><span class="mono"></span>'),mid=r.children[1];
     if(phase==='idle'){
       const s=el('select');s.setAttribute('aria-label','Model '+(i+1));if(!models.length)s.append(new Option('Loading models…',''));
       for(const[t,f]of[['Free',free],['Uses your OpenRouter credits',m=>!free(m)]]){
@@ -170,14 +178,14 @@ function draw(){
       s.onchange=()=>{b.id=s.value;draw();$('#rows').children[i].querySelector('select').focus()};mid.append(s);
       r.lastChild.textContent=byId(b.id)?free(byId(b.id))?'Free':'Paid':'';
     }else{
-      const n=el('b');n.textContent=label(b.id);mid.append(n,el('div','bar'+(b.st==='run'?' live':''),`<i style="width:${b.st==='ok'?100:0}%"></i>`));
+      const n=el('b');n.textContent=nameOf(b,i);mid.append(n,el('div','bar'+(b.st==='run'?' live':''),`<i style="width:${b.st==='ok'?100:0}%"></i>`));
       r.lastChild.textContent=win===i?'Merged':b.st==='ok'?'Ready':b.st==='err'?'Failed':'';
     }
     return r;
   }));
   br.forEach(b=>b.paint?.());
   $('#go').textContent=phase==='idle'?(canRun()?'Fork it':'Connect OpenRouter to fork'):phase==='run'?'Stop':'New fork';
-  $('#job').disabled=$('#role').disabled=phase!=='idle';drawReceipt();wires();
+  $('#job').disabled=$('#role').disabled=$('#blind').disabled=phase!=='idle';drawReceipt();wires();
 }
 $('#task').onsubmit=e=>{e.preventDefault();if(phase==='idle')canRun()?fork():connectOR();else if(phase==='run')ctl?.abort();else reset()};
 function wires(){
@@ -188,8 +196,8 @@ function wires(){
 addEventListener('resize',wires);document.fonts?.ready.then(wires);
 
 // ---- Receipt: fingerprints of the job and the delivery, signed on Solana devnet (Memo program) ----
-const MEMO='MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr',DEV='https://api.devnet.solana.com';
-const receiptText=()=>JSON.stringify({app:'agenfork',v:1,agent:meta.role,models:br.map(b=>b.id),merged:br[win].id,job_sha256:meta.jobHash,delivery_sha256:meta.outHash,at:meta.at});
+const DEV='https://api.devnet.solana.com';
+const receiptText=()=>JSON.stringify({app:'agenfork',v:1,agent:meta.role,blind:meta.blind,models:br.map(b=>b.id),merged:br[win].id,job_sha256:meta.jobHash,delivery_sha256:meta.outHash,at:meta.at});
 function rowsOf(list){const d=el('dl');list.forEach(([a,b])=>{const t=el('dt'),v=el('dd');t.textContent=a;v.textContent=b;d.append(t,v)});return d}
 function drawReceipt(){
   const rc=$('#rc'),h=el('h3'),role=A[$('#role').value||0][0];rc.replaceChildren(h);
@@ -201,22 +209,13 @@ function drawReceipt(){
     return;
   }
   h.textContent=label(br[win].id)+' got the job';
-  rc.append(rowsOf([['Agent',meta.role],['Time',(br[win].ms/1000).toFixed(1)+' s'],['Delivery hash',meta.outHash.slice(0,6)+'…'+meta.outHash.slice(-4)]]));
+  rc.append(rowsOf([['Agent',meta.role],['Review',meta.blind?'Blind':'Open'],['Time',(br[win].ms/1000).toFixed(1)+' s'],['Delivery hash',meta.outHash.slice(0,6)+'…'+meta.outHash.slice(-4)]]));
   if(tx?.sig){const p=el('p','','Signed on Solana devnet. '),a=el('a','','View the transaction');a.href='https://explorer.solana.com/tx/'+encodeURIComponent(tx.sig)+'?cluster=devnet';a.target='_blank';a.rel='noopener';p.append(a);rc.append(p);return}
   const b=el('button','go',acct?(tx?.busy?'Waiting for your wallet':'Sign on Solana devnet'):'Connect a wallet to sign');b.type='button';b.disabled=!!tx?.busy;
   b.onclick=e=>{e.stopPropagation();if(acct)signReceipt();else open(true)};rc.append(b);
   const n=el('p');n.textContent=tx?.err||'Costs a small fee in devnet SOL, which has no value. Only fingerprints are published, never your text.';rc.append(n);
 }
-const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
-const un58=s=>{let n=0n;for(const c of s)n=n*58n+BigInt(B58.indexOf(c));const o=[];while(n){o.unshift(Number(n&255n));n>>=8n}for(const c of s){if(c!=='1')break;o.unshift(0)}return Uint8Array.from(o)};
-const to58=b=>{let n=0n,s='';for(const x of b)n=n*256n+BigInt(x);while(n){s=B58[Number(n%58n)]+s;n/=58n}for(const x of b){if(x)break;s='1'+s}return s};
-const compact=n=>n<128?[n]:[n&127|128,n>>7];
 const rpc=async(method,params)=>{const j=await(await fetch(DEV,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})})).json();if(j.error)throw Error(j.error.message);return j.result};
-// Legacy message: one signer (the fee payer), one instruction to the Memo program.
-function memoTx(payer,blockhash,text){
-  const data=new TextEncoder().encode(text);
-  return Uint8Array.from([1,...new Uint8Array(64),1,0,1,2,...un58(payer),...un58(MEMO),...un58(blockhash),1,1,1,0,...compact(data.length),...data]);
-}
 async function signReceipt(){
   tx={busy:true};drawReceipt();
   try{
@@ -232,7 +231,7 @@ async function signReceipt(){
     say('Receipt sent. Waiting for Solana devnet to confirm…');let ok=false;
     for(let i=0;i<30&&!ok;i++){await new Promise(r=>setTimeout(r,1000));const s=(await rpc('getSignatureStatuses',[[sig]])).value[0];if(s?.err)throw Error('Solana rejected the receipt.');ok=!!s&&s.confirmationStatus!=='processed'}
     if(!ok)throw Error('Not confirmed after 30 seconds. Sign again.');
-    tx={sig};say('Receipt confirmed on Solana devnet.');
+    tx={sig};say('Receipt confirmed on Solana devnet.');loadReceipts();
   }catch(e){tx={err:/reject|denied|cancel/i.test(e.message)?'You refused the signature. Nothing was sent.':e.message}}
   drawReceipt();wires();
 }
@@ -271,7 +270,7 @@ void main(){
   new IntersectionObserver(([e])=>{on=e.isIntersecting;cancelAnimationFrame(id);if(on)id=requestAnimationFrame(draw)}).observe(box)}
 if(!CALM){const im=$('#face img');im.decode().then(wind).catch(()=>{})}
 const solid=()=>$('.bar-top').classList.toggle('solid',scrollY>40);addEventListener('scroll',solid,{passive:true});solid();
-document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.crew>div,.two>div').forEach(e=>e.classList.add('rv'));
+document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.crew>div,.two>div,.rec>*').forEach(e=>e.classList.add('rv'));
 document.querySelectorAll('.crew>div').forEach((e,i)=>e.style.setProperty('--d',i%8));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
@@ -303,6 +302,27 @@ $('#wbtn').onclick=()=>open($('#wmenu').hidden);
 addEventListener('click',e=>{if(!e.composedPath().includes($('.wal')))open(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wmenu').hidden){open(false);$('#wbtn').focus()}});
 
+// ---- Public receipts: listed from the chain, and checked against a text ----
+const txLink=sig=>{const a=el('a');a.href='https://explorer.solana.com/tx/'+encodeURIComponent(sig)+'?cluster=devnet';a.target='_blank';a.rel='noopener';a.textContent=sig.slice(0,6)+'…'+sig.slice(-4);return a};
+async function loadReceipts(){
+  const box=$('#rlist');box.replaceChildren(el('p','','Reading Solana devnet…'));
+  try{
+    const all=(await rpc('getSignaturesForAddress',[RECEIPTS,{limit:40}])).filter(x=>!x.err).map(x=>({sig:x.signature,t:x.blockTime,r:parseReceipt(x.memo)})).filter(x=>x.r).slice(0,8);
+    if(!all.length)return box.replaceChildren(el('p','','No receipt yet. Merge a delivery and sign it to write the first one.'));
+    box.replaceChildren(...all.map(({sig,t,r})=>{const d=el('div','rrow'),b=el('b'),s=el('span');b.textContent=label(r.merged);s.textContent=r.agent.slice(0,24)+(r.blind?', blind review':'')+(t?' · '+new Date(t*1000).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'');d.append(b,s,txLink(sig));return d}));
+  }catch{const b=el('button','linkbtn','Try again');b.type='button';b.onclick=loadReceipts;box.replaceChildren(el('p','','Solana devnet did not answer.'),b)}
+}
+$('#check').onsubmit=async e=>{
+  e.preventDefault();const out=$('#cres'),sig=$('#csig').value.trim().replace(/^.*\/tx\//,'').replace(/[?#].*$/,''),text=$('#ctext').value;out.className='';out.textContent='Reading the transaction…';
+  try{
+    if(un58(sig).length!==64)throw Error('This is not a transaction signature.');
+    const t=await rpc('getTransaction',[sig,{encoding:'jsonParsed',maxSupportedTransactionVersion:0}]);if(!t)throw Error('No such transaction on Solana devnet.');
+    const r=t.transaction.message.instructions.filter(x=>x.programId===MEMO).map(x=>parseReceipt(x.parsed)).find(Boolean);if(!r)throw Error('This transaction is not an AgenFork receipt.');
+    const same=await sha256(text)===r.delivery_sha256,who=t.transaction.message.accountKeys.find(k=>k.signer)?.pubkey||'';
+    out.className=same?'yes':'no';out.textContent=same?'Match. This is the exact text merged from '+label(r.merged)+', signed by '+short(who)+'.':'No match. The text is not the one that was merged. Even one extra space changes the fingerprint.';
+  }catch(x){out.className='no';out.textContent=x.message}
+};
+
 // ---- Start ----
-setRole(0);reset();keyBtn();finishOR();loadModels();
+setRole(0);reset();keyBtn();finishOR();loadModels().then(loadReceipts);
 fetch('/api/run').then(r=>r.ok?r.json():null).then(j=>{shared=!!j?.ready;if(phase==='idle')draw()}).catch(()=>{});
