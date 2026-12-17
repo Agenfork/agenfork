@@ -15,4 +15,5 @@ jobs:
       - run: node --check app.js
       - run: node --check agent.js
       - run: node --check card.js
+      - run: node --check agents.js
       - run: node --test test/*.test.mjs

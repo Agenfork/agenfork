@@ -182,3 +182,9 @@ textarea:disabled,select:disabled{opacity:.6}
 .card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:22px;padding:22px;border:1px solid var(--hot);border-radius:10px;background:var(--panel)}.card[hidden]{display:none}
 .card canvas{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}.card h3{font-size:21px}.card p{color:var(--dim);margin-top:8px}.card .cta{margin-top:18px;flex-wrap:wrap}.card .note{font-size:14px;margin-top:14px}
 @media(max-width:940px){.card{grid-template-columns:1fr;padding:16px}}
+
+/* ---- API ---- */
+.api{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}.code{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.code:first-child{border-color:var(--hot)}
+.code-h{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 18px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--dim)}.code pre{flex:1;margin:0;padding:20px 18px;overflow-x:auto;font:400 13.5px/1.75 var(--mono)}
+#api .note{color:var(--dim);font-size:14.5px;margin-top:18px;max-width:76ch}#api .note a{color:var(--hot)}
+@media(max-width:940px){.api{grid-template-columns:1fr}}

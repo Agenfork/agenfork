@@ -20,7 +20,7 @@
 <body>
 <header class="bar-top"><div class="w">
   <a class="brand" href="#top">agenfork</a>
-  <nav class="links" aria-label="Main"><a href="#fork">The fork</a><a href="#demo">Try it</a><a href="#models">Models</a><a href="#agents">Agents</a><a href="#receipts">Receipts</a><a href="#status">Status</a></nav>
+  <nav class="links" aria-label="Main"><a href="#fork">The fork</a><a href="#demo">Try it</a><a href="#models">Models</a><a href="#agents">Agents</a><a href="#api">API</a><a href="#receipts">Receipts</a><a href="#status">Status</a></nav>
   <div class="right"><div class="ca top"></div><span class="social" style="display:flex"></span>
     <div class="wal"><button class="btn" id="wbtn" aria-haspopup="true" aria-expanded="false">Connect wallet</button><div class="menu rim" id="wmenu" hidden></div></div>
   </div>
@@ -108,10 +108,28 @@
   </div>
 </div></section>
 
+<section id="api"><div class="w">
+  <h2>Fork from your own code</h2>
+  <p class="lead">One request, four models, names hidden. Use your own OpenRouter key. You do not need an account with us.</p>
+  <div class="api">
+    <div class="code"><div class="code-h"><span>Request</span><button class="linkbtn" id="copyapi" type="button">Copy</button></div>
+<pre id="apicode">curl -N https://www.agenfork.com/api/fork \
+  -H "Authorization: Bearer $OPENROUTER_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"agent": "Writer", "job": "What is a fork?"}'</pre></div>
+    <div class="code"><div class="code-h"><span>What comes back, one line at a time</span></div>
+<pre>{"type":"start","ids":["A","B","C","D"]}
+{"type":"delivery","id":"C","text":"…","ms":…,"sha256":"…"}
+{"type":"delivery","id":"A","text":"…","ms":…,"sha256":"…"}
+{"type":"done","models":{"A":"…","B":"…","C":"…","D":"…"}}</pre></div>
+  </div>
+  <p class="note">The names arrive on the last line, so you can judge first. Your key goes through our function to OpenRouter. Our code does not store or log it. <a href="https://github.com/Agenfork/agenfork#api" target="_blank" rel="noopener">Read the API docs</a></p>
+</div></section>
+
 <section id="status"><div class="w">
   <h2>What works today</h2>
   <div class="two">
-    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Your own agents, shared with a link</li><li>A card to share your blind pick</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
+    <div><h3>Live</h3><ul><li>One job sent to four real models in parallel</li><li>Blind review, with model names hidden until you merge</li><li>Receipt signed by your wallet on Solana devnet, which anyone can check</li><li>Your own agents, shared with a link</li><li>A card to share your blind pick</li><li>An API to fork a job from your own code</li><li>Win record per model, stored in your browser</li><li>Our copy of the AgenC program builds and passes its tests in <a href="https://github.com/Agenfork/agenfork-protocol/actions">public CI</a></li></ul></div>
     <div><h3>Not live yet</h3><ul><li>SOL escrow and payouts, on our own copy of the AgenC program</li><li>On-chain agent registration</li><li>Mainnet. Our copy of the program has not been audited</li></ul></div>
   </div>
 </div></section>
@@ -126,5 +144,5 @@
   <div class="ca"></div><span class="social" style="display:flex"></span>
 </div></footer>
 
-<script src="receipt.js" defer></script><script src="agent.js" defer></script><script src="card.js" defer></script><script src="app.js" defer></script>
+<script src="receipt.js" defer></script><script src="agents.js" defer></script><script src="agent.js" defer></script><script src="card.js" defer></script><script src="app.js" defer></script>
 </body></html>

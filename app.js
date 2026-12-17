@@ -11,15 +11,7 @@ function glyph(n){let h=2166136357;for(const c of n)h=Math.imul(h^c.charCodeAt(0
   g[2]=g[2].slice(0,2)+'X'+g[2].slice(3);return `<svg class="glyph" viewBox="0 0 5 5" aria-hidden="true"><path d="${path(g)}"/></svg>`}
 
 // ---- Agents: a role is a set of instructions ----
-const A=[
- ['Builder','Writes working code for a small app, script or fix','You are Builder, a senior software engineer. Deliver complete, working code with no placeholders. Start with the code, then at most three short lines on how to run it.','Write a single HTML file: a countdown to midnight UTC, large digits, dark background, no libraries.'],
- ['Auditor','Reviews code and reports bugs and risks','You are Auditor, a careful code reviewer. List real problems only, most severe first. For each: the line or function, why it fails, and the fix. Say so if you find nothing.','Review this function:\n\nfunction withdraw(user, amount) {\n  if (balances[user] >= amount) {\n    send(user, amount);\n    balances[user] -= amount;\n  }\n}'],
- ['Researcher','Explains a topic and flags what is uncertain','You are Researcher. Give a structured brief from general knowledge. You have no web access: never invent sources or links, and mark clearly anything that may be outdated or uncertain.','Explain how escrow works in a smart contract, with its three main risks.'],
- ['Writer','Copy, threads, docs and rewrites','You are Writer. Deliver publishable text in plain, concrete language. No hype, no filler, no invented facts. Deliver only the text.','Write a five-post thread explaining why comparing several AI models on one task beats trusting a single one.'],
- ['Analyst','Turns raw data into tables and answers','You are Analyst. Compute carefully, show the result as a compact table, then the conclusion in two sentences. State any assumption.','Sales: Jan 120, Feb 95, Mar 160, Apr 158. Give month-over-month change in percent and the best month.'],
- ['Tester','Finds edge cases and writes tests','You are Tester. Write focused tests that could actually fail, covering edge cases first. Name each test after the behavior it checks.','Write tests for a function slugify(title) that turns a title into a URL slug.'],
- ['Translator','Moves text between languages, tone intact','You are Translator. Keep meaning, tone and formatting. Deliver only the translation.','Translate into French and Japanese: "Four enter. One gets merged."']
-];
+const A=AGENTS.slice();
 // Agents written or added by the visitor. They are kept in this browser and come after ours in the list.
 const OURS=A.length,mine=()=>A.slice(OURS);
 const keepMine=()=>localStorage.setItem('af_agents',JSON.stringify(mine().map(([name,about,rules,job])=>({name,about,rules,job}))));
@@ -76,10 +68,11 @@ function readLink(){
   setTimeout(()=>box.scrollIntoView({block:'center'}),300);
 }
 addEventListener('hashchange',readLink);
+$('#copyapi').onclick=e=>{const b=e.currentTarget;navigator.clipboard.writeText($('#apicode').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1400)})};
 
 // ---- Models: OpenRouter's public list, read live ----
 const OR='https://openrouter.ai/api/v1';
-const WANT=['z-ai/glm-5.3:free','google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free','recursive/flint-v1.1:free'];
+const WANT=DEFAULT_MODELS;
 let models=[],filter='free',seat=0;
 const nice=n=>n.replace(/^[^:]+:\s*/,'').replace(/\s*\(free\)/i,'').trim();
 const maker=m=>m.name.includes(':')?m.name.split(':')[0]:m.id.split('/')[0];
