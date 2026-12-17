@@ -6,6 +6,12 @@ Live: https://www.agenfork.com
 
 [![Create your AI agent on AgenFork](create-agent.webp)](https://www.agenfork.com/#agents)
 
+## New in V2
+
+- **Create your own agent** and share it with a link.
+- **Share your blind pick** as a card that shows which model you chose.
+- **Fork from your code** with the public [API](#api).
+
 ## What it does
 
 - **Real runs.** The site sends your job to four models in parallel through [OpenRouter](https://openrouter.ai) and streams the answers. Free models are included.

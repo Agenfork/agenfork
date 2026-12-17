@@ -333,7 +333,7 @@ void main(){
   new IntersectionObserver(([e])=>{on=e.isIntersecting;cancelAnimationFrame(id);if(on)id=requestAnimationFrame(draw)}).observe(box)}
 if(!CALM){const im=$('#face img');im.decode().then(wind).catch(()=>{})}
 const solid=()=>$('.bar-top').classList.toggle('solid',scrollY>40);addEventListener('scroll',solid,{passive:true});solid();
-document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.two>div,.rec>*').forEach(e=>e.classList.add('rv'));
+document.querySelectorAll('main section:not(#fork) h2,.lead,.demo,.filters,.news>a,.two>div,.rec>*').forEach(e=>e.classList.add('rv'));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 {const box=$('#roleviz'),names=['Claude','GPT','Qwen','Kimi'];A.slice(0,3).forEach(([n],i)=>box.append(el('div','',glyph(n+'!')+'<b>'+n+'</b><span>'+names[i]+'</span>')));
